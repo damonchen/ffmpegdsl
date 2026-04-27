@@ -14,6 +14,7 @@ type Project struct {
 	Overlays  []Overlay         `yaml:"overlays"`
 	Subtitles []Subtitle        `yaml:"subtitles"`
 	Audio     []AudioTrack      `yaml:"audio"`
+	Translate *TranslateConfig  `yaml:"translate,omitempty"`
 	Output    OutputConfig      `yaml:"output"`
 }
 
@@ -73,6 +74,18 @@ type AudioTrack struct {
 	FadeOut  float64 `yaml:"fade_out"`
 	Offset   float64 `yaml:"offset"`
 	Duration float64 `yaml:"duration"`
+}
+
+// TranslateConfig 音视频翻译配置
+type TranslateConfig struct {
+	Enabled      bool   `yaml:"enabled"`
+	SourceLang   string `yaml:"source_lang"`
+	TargetLang   string `yaml:"target_lang"`
+	Voice        string `yaml:"voice"`
+	Model        string `yaml:"model"`
+	Engine       string `yaml:"engine"`
+	SegmentsPath string `yaml:"segments"`
+	OutputAudio  string `yaml:"output_audio"`
 }
 
 // OutputConfig 输出配置

@@ -47,6 +47,12 @@ examples/*_output.*
 examples/test_*.*
 examples/hello.mp4
 examples/input.mp4
+examples/extracted_audio.wav
+examples/srt_import.json
+examples/srt_translated.json
+examples/*.wav
+examples/tts/
+examples/*.json
 
 # Logs
 *.log

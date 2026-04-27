@@ -9,6 +9,7 @@ import (
 
 	"ffmpegdsl/internal/compiler"
 	"ffmpegdsl/internal/parser"
+	"ffmpegdsl/pkg/translate"
 )
 
 func main() {
@@ -55,6 +56,43 @@ func main() {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Parse error: %v\n", err)
 		os.Exit(1)
+	}
+
+	var cleanup func()
+	// 音视频翻译流水线（如果启用）
+	if project.Translate != nil && project.Translate.Enabled {
+		videoPath := findFirstVideoAsset(project)
+		if videoPath == "" {
+			fmt.Fprintln(os.Stderr, "Error: translate enabled but no video asset found in sequence")
+			os.Exit(1)
+		}
+
+		cfg := translate.PipelineConfig{
+			SourceLang:   project.Translate.SourceLang,
+			TargetLang:   project.Translate.TargetLang,
+			Voice:        project.Translate.Voice,
+			Model:        project.Translate.Model,
+			Engine:       project.Translate.Engine,
+			SegmentsPath: project.Translate.SegmentsPath,
+			OutputAudio:  project.Translate.OutputAudio,
+		}
+
+		finalAudio, c, err := translate.RunPipeline(videoPath, cfg)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Translation pipeline failed: %v\n", err)
+			os.Exit(1)
+		}
+		cleanup = c
+
+		// 将翻译音频注入为音轨，替换默认跟随
+		project.Assets["__translated_audio__"] = parser.Asset{
+			Type: "audio",
+			Src:  finalAudio,
+		}
+		project.Audio = []parser.AudioTrack{{
+			Asset:  "__translated_audio__",
+			Volume: 1.0,
+		}}
 	}
 
 	// 截图模式：修改输出为 jpg
@@ -127,5 +165,19 @@ func main() {
 		os.Exit(1)
 	}
 
+	if cleanup != nil {
+		cleanup()
+	}
+
 	fmt.Println("\n[ffmpegdsl] Done.")
+}
+
+// findFirstVideoAsset 从 sequence 中找到第一个视频素材的文件路径
+func findFirstVideoAsset(p *parser.Project) string {
+	for _, clip := range p.Sequence {
+		if asset, ok := p.Assets[clip.Asset]; ok && asset.Type == "video" {
+			return asset.Src
+		}
+	}
+	return ""
 }

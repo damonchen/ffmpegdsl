@@ -3,10 +3,10 @@
 ## 总体架构
 
 ```
-+------------+     +------------+     +-------------------+     +-----------+
-|  .vdl DSL  | --> |   Parser   | --> |     Compiler      | --> | Executor  |
-|  (YAML)    |     | (YAML->AST)|     | (AST->filter_complex)|  | (ffmpeg)  |
-+------------+     +------------+     +-------------------+     +-----------+
++------------+     +------------+     +-------------------+     +-----------+     +-----------+
+|  .vdl DSL  | --> |   Parser   | --> |  Translate        | --> | Compiler  | --> | Executor  |
+|  (YAML)    |     | (YAML->AST)|     |  Pipeline         |     | (filter)  |     | (ffmpeg)  |
++------------+     +------------+     +-------------------+     +-----------+     +-----------+
 ```
 
 ## 模块职责
@@ -43,9 +43,10 @@ type Project struct {
 #### 编译步骤
 
 1. **输入映射**：按字母序为每个 asset 分配 `-i` 输入参数和流标签 `[N:v]` / `[N:a]`；通过 `ffprobe` 检测视频是否含音频
-2. **序列裁剪**：每个 clip 生成 `trim` + `setpts` + `scale/pad/fps` 标准化
-3. **滤镜链**：按顺序附加用户指定的滤镜（fade, blur, eq, subtitle 等）
-4. **拼接/转场**：
+2. **音视频翻译**（可选）：若 DSL 中 `translate.enabled=true`，执行完整翻译流水线，生成目标语言音频并注入为音轨
+3. **序列裁剪**：每个 clip 生成 `trim` + `setpts` + `scale/pad/fps` 标准化
+4. **滤镜链**：按顺序附加用户指定的滤镜（fade, blur, eq, subtitle 等）
+5. **拼接/转场**：
    - 连续无转场 clips 分组，批量 `concat=n=N:v=1:a=1`（音视频同步）
    - 组间有转场：`xfade=transition=TYPE:duration=D:offset=O`（视频） + `acrossfade=d=D`（音频）
    - 截图模式跳过所有音频节点

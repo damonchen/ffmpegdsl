@@ -270,7 +270,96 @@ subtitles:
 
 ---
 
-## 6. audio（音轨混合）
+## 6. translate（音视频翻译）
+
+一键将视频中的语音翻译为目标语言并替换音轨。**声明式配置**，执行时自动完成：提取音频 → 语音识别 → 翻译 → TTS → 合并 → 嵌入视频。
+
+```yaml
+translate:
+  enabled: true
+  source_lang: zh
+  target_lang: en
+  voice: en-US-AriaNeural
+  model: small
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `enabled` | bool | 是 | 是否启用翻译流水线 |
+| `source_lang` | string | 否 | 源语言（如 `zh`, `en`, `ja`） |
+| `target_lang` | string | 否 | 目标语言 |
+| `voice` | string | 否 | TTS 音色，如 `zh-CN-XiaoxiaoNeural` |
+| `model` | string | 否 | Whisper 模型：`tiny`/`base`/`small`/`medium`/`large`，默认 `small` |
+| `engine` | string | 否 | 识别引擎：`whisper`（默认）或 `srt` |
+| `segments` | string | 否 | 已有的 segments JSON 路径，提供则跳过识别和翻译 |
+| `output_audio` | string | 否 | 保留最终音频到指定路径 |
+
+### 环境依赖
+
+- **语音识别**：安装 OpenAI Whisper
+  ```bash
+  pip install -U openai-whisper
+  ```
+- **TTS**：安装 edge-tts（免费）
+  ```bash
+  pip install edge-tts
+  ```
+- **翻译**：默认使用 EchoTranslator（复制原文）。接入真实翻译引擎需设置环境变量：
+  ```bash
+  export TRANSLATE_CMD="my-translate --sl {{.SL}} --tl {{.TL}}"
+  ```
+
+### 使用已有字幕（跳过识别）
+
+如果你已有字幕文件，可以直接导入：
+
+```yaml
+translate:
+  enabled: true
+  source_lang: zh
+  target_lang: en
+  engine: srt
+  segments: subtitle.srt
+```
+
+### 完整示例
+
+```yaml
+version: "1.0"
+
+assets:
+  input:
+    type: video
+    src: input.mp4
+
+settings:
+  resolution: 1920x1080
+
+translate:
+  enabled: true
+  source_lang: zh
+  target_lang: en
+  voice: en-US-AriaNeural
+  model: small
+
+sequence:
+  - clip: input
+    in: 0
+    out: 60
+
+output:
+  file: output_en.mp4
+  vcodec: libx264
+  crf: 23
+```
+
+执行后，`output_en.mp4` 的视频画面不变，语音已替换为英文配音。
+
+> **注意**：启用 `translate` 后，程序会自动覆盖 `audio` 配置，使用翻译后的音频作为唯一音轨。如果你需要保留背景音乐，请关闭 `translate.enabled`，手动使用 `audio-translate` 工具分步处理。
+
+---
+
+## 7. audio（音轨混合）
 
 支持多音轨混音、音量调节、淡入淡出。
 

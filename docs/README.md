@@ -12,6 +12,7 @@
 - **模板变量**：通过 `text/template` 和环境变量实现动态脚本
 - **GPU 加速**：一键切换 NVENC / QSV / AMF / VideoToolbox 硬件编码
 - **单帧截图**：`--snapshot` 快速预览任意时间点的画面
+- **音视频翻译**：声明式 `translate` 配置，一键完成语音翻译与配音替换
 - **零外部运行时依赖**：只需安装 FFmpeg，单个二进制文件即可运行
 
 ## 快速开始
@@ -64,6 +65,35 @@ output:
 
 ```bash
 ffmpegdsl hello.vdl
+```
+
+### 音视频翻译示例
+
+```yaml
+version: "1.0"
+
+assets:
+  input:
+    type: video
+    src: input.mp4
+
+translate:
+  enabled: true
+  source_lang: zh
+  target_lang: en
+  voice: en-US-AriaNeural
+
+sequence:
+  - clip: input
+    in: 0
+    out: 60
+
+output:
+  file: output_en.mp4
+```
+
+```bash
+ffmpegdsl translate.vdl
 ```
 
 程序会自动生成并执行对应的 FFmpeg `filter_complex` 命令，输出最终视频。
