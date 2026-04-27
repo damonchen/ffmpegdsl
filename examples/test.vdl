@@ -1,0 +1,23 @@
+version: "1.0"
+
+assets:
+  v1:
+    type: video
+    src: examples/test.mp4
+
+settings:
+  resolution: 640x480
+  fps: 30
+
+sequence:
+  - clip: v1
+    in: 2
+    out: 8
+    filters:
+      - fade_in: 1.0
+      - fade_out: 1.0
+
+output:
+  file: examples/test_output.mp4
+  vcodec: libx264
+  crf: 23

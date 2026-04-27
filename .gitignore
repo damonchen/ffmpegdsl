@@ -1,0 +1,52 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Go vendor directory
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project-specific: generated media files in examples
+examples/*.mp4
+examples/*.jpg
+examples/*.jpeg
+examples/*.png
+examples/*.gif
+examples/*.webp
+examples/*.bmp
+examples/*.mp3
+examples/*.aac
+examples/*.wav
+examples/*.srt
+examples/*.ass
+examples/*.vtt
+
+# Project-specific: test output files
+examples/*_output.*
+examples/test_*.*
+examples/hello.mp4
+examples/input.mp4
+
+# Logs
+*.log

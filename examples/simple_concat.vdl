@@ -1,0 +1,27 @@
+version: "1.0"
+
+assets:
+  v1:
+    type: video
+    src: input1.mp4
+  v2:
+    type: video
+    src: input2.mp4
+
+settings:
+  resolution: 1280x720
+  fps: 30
+
+sequence:
+  - clip: v1
+    in: 0
+    out: 10
+
+  - clip: v2
+    in: 0
+    out: 15
+
+output:
+  file: merged.mp4
+  vcodec: libx264
+  crf: 23

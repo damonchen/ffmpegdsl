@@ -1,0 +1,23 @@
+version: "1.0"
+
+assets:
+  input:
+    type: video
+    src: input.mp4
+
+settings:
+  resolution: 1920x1080
+  fps: 30
+
+sequence:
+  - clip: input
+    in: 0
+    out: 10
+    filters:
+      - fade_in: 1.0
+      - fade_out: 1.0
+
+output:
+  file: hello.mp4
+  vcodec: libx264
+  crf: 23
